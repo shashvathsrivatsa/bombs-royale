@@ -12,7 +12,7 @@ pub struct Parameters {
 impl Parameters {
     pub fn new() -> Self {
         Parameters {
-            move_step: 10.0,
+            move_step: 250.0,
             tick_rate: 16,
         }
     }

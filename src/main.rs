@@ -11,6 +11,8 @@ use futures_util::{ SinkExt, StreamExt };
 
 use std::sync::Arc;
 use std::net::SocketAddr;
+use std::time::Instant;
+
 use serde::{ Serialize };
 
 
@@ -18,7 +20,20 @@ use serde::{ Serialize };
 
 #[tokio::main]
 async fn main() {
-    let state: Arc<Mutex<GameState>> = Arc::new(Mutex::new(GameState::new()));
+    let state = GameState::new();
+    let tick_rate = state.parameters.tick_rate;
+    let state: Arc<Mutex<GameState>> = Arc::new(Mutex::new(state));
+    let state_tick = state.clone();
+
+    // Tick loop
+    tokio::spawn(async move {
+        let mut interval = interval(Duration::from_millis(tick_rate));
+        loop {
+            interval.tick().await;
+            let mut s = state_tick.lock().await;
+            s.tick();
+        }
+    });
 
     let app = Router::new()
         .route("/wsg", get(wsg))
@@ -61,6 +76,7 @@ async fn ws_handler(
         let tick_rate = s.parameters.tick_rate;
         drop(s);
 
+
         // Send loop
         tokio::spawn(async move {
             let mut interval = interval(Duration::from_millis(tick_rate));
@@ -68,7 +84,11 @@ async fn ws_handler(
                 tokio::select! {
                     _ = interval.tick() => {
                         let s = state_send.lock().await;
-                        if sender.send(Message::Text(serde_json::to_string(&*s.players).unwrap().into())).await.is_err() { break }
+                        let msg = serde_json::json!({
+                            "type": "game-state",
+                            "state": &*s
+                        });
+                        if sender.send(Message::Text(msg.to_string().into())).await.is_err() { break }
                         drop(s);
                     }
                     Some(msg) = rx.recv() => {
@@ -102,6 +122,10 @@ async fn ws_handler(
 
                 Message::Close(_) => {
                     println!("❌ Disconnected - {}", addr);
+
+                    let mut s = state.lock().await;
+                    s.remove_player(player_id);
+
                     break;
                 },
                 _ => {}

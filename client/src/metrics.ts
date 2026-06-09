@@ -2,29 +2,32 @@ import { ws } from "./main.js";
 
 
 // ——— Metrics ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+export let ping: number;
+export let frametime: number;
 
 //  Start latency test
-ws.onopen = () => {
-    lastPingPoll = performance.now();
-    ws.send(JSON.stringify({ type: "ping" }));
-};
+export function startLatencyTest() {
+    ws.onopen = () => {
+        setInterval(() => {
+            lastPingPoll = performance.now();
+            ws.send(JSON.stringify({ type: "ping" }));
+        }, 2000);
+    };
+}
+
 
 //  Ping
 let lastPingPoll = performance.now();
-let ping;
 
 export function updatePing() {
-    ping = (performance.now() - lastPingPoll).toFixed(2);
-    lastPingPoll = performance.now();
-    ws.send(JSON.stringify({ type: "ping" }));
+    ping = performance.now() - lastPingPoll;
 }
 
 //  FPS
 let lastFrametimePoll = performance.now();
-let frametime;
 
 export function updateFrametime() {
-    frametime = (performance.now() - lastFrametimePoll).toFixed(2);
+    frametime = performance.now() - lastFrametimePoll;
     lastFrametimePoll = performance.now();
 }
 
