@@ -1,55 +1,32 @@
-const canvas = document.getElementById("game") as HTMLCanvasElement;
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+import { render } from "./render.js";
+import { updatePing, updateFrametime } from "./metrics.js";
 
-const ctx = canvas.getContext("2d")!;
-
-const playerImg = new Image();
-playerImg.src = "assets/player.svg";
-
-
-
-// ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
-
-function renderPlayer(x: number, y: number, ctx: CanvasRenderingContext2D): void {
-    ctx.drawImage(playerImg, x, y, 64, 64);
-}
-
-
-playerImg.onload = () => {
-    renderPlayer(canvas.width / 2 - 32, canvas.height / 2 - 32, ctx);
-};
-
+//  TODO:
+//  1. don't spam ping, poll every X ms
+//  2. add requestanimationfrmae
+//  3. log metrics on screen?
 
 
 // ——— Connect ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-const ws = new WebSocket(`ws://${window.location.host}/ws`);
+export const ws = new WebSocket(`ws://${window.location.host}/ws`);
 
 ws.onmessage = (event) => {
-    console.log(event.data);
-
     const msg = JSON.parse(event.data);
 
     if (msg.type == "pong") {
-        console.log(`Ping: ${(performance.now() - s).toFixed(2)}ms`);
+        updatePing();
+    }
+
+    if (msg.type == "game-state") {
+        updateFrametime();
+        render(msg.state)
     }
 };
 
 
 
-// ——— Latency Test ——————————————————————————————————————————————————————————————————————————————————————————————————————————————
-
-let s = 0;
-
-ws.onopen = () => {
-    s = performance.now();
-    ws.send(JSON.stringify({ type: "ping" }));
-};
-
-
-
-// ——— Listener ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+// ——— Event Listener ————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 function sendEvent(e: KeyboardEvent) {
     ws.send(JSON.stringify({
