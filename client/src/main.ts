@@ -4,7 +4,7 @@ import { startLatencyTest, updatePing, updateFrametime } from "./metrics.js";
 
 // TODO:
 //  2. broadcast instaed of streaming to everything (and see fps improve)
-//  3. stream pointer and each player's direction should be changing
+//  3. stream pointer & store it with position (each player's direction should be changing)
 
 
 // ——— Connect ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————

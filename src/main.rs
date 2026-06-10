@@ -6,7 +6,7 @@ pub use parameters::*;
 
 use axum::{ Router, extract::{ ConnectInfo, State, ws::{ Message, WebSocketUpgrade }}, response::IntoResponse, routing::get };
 use tower_http::services::ServeDir;
-use tokio::{ sync::Mutex, time::{ Duration, interval } };
+use tokio::{ sync::{ broadcast, Mutex }, time::{ Duration, interval } };
 use futures_util::{ SinkExt, StreamExt };
 
 use std::sync::Arc;
@@ -23,22 +23,31 @@ async fn main() {
     let state = GameState::new();
     let tick_rate = state.parameters.tick_rate;
     let state: Arc<Mutex<GameState>> = Arc::new(Mutex::new(state));
-    let state_tick = state.clone();
+    let state_clone = state.clone();
 
-    // Tick loop
+    let (broadcast_tx, _) = broadcast::channel::<String>(64);
+    let bc_tx = broadcast_tx.clone();
+
+    //  Broadcast & tick loops
     tokio::spawn(async move {
         let mut interval = interval(Duration::from_millis(tick_rate));
         loop {
             interval.tick().await;
-            let mut s = state_tick.lock().await;
+            let mut s = state_clone.lock().await;
             s.tick();
+
+            let msg = serde_json::json!({
+                "type": "game-state",
+                "state": &*s,
+            }).to_string();
+            let _ = bc_tx.send(msg);
         }
     });
 
     let app = Router::new()
         .route("/wsg", get(wsg))
         .route("/ws", get(ws_handler))
-        .with_state(state)
+        .with_state((state, broadcast_tx))
         .fallback_service(ServeDir::new("client"));
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:6767")
@@ -61,42 +70,33 @@ async fn wsg() -> &'static str {
 
 async fn ws_handler(
     ws: WebSocketUpgrade,
-    State(state): State<Arc<Mutex<GameState>>>,
+    State((state, broadcast_tx)): State<(Arc<Mutex<GameState>>, broadcast::Sender<String>)>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
 ) -> impl IntoResponse {
     ws.on_upgrade(move |mut socket| async move {
 
+        println!("[{}] Connected    - {}", Local::now().format("%Y-%m-%d %H:%M:%S"), addr);
+
         let mut s = state.lock().await;
         let player_id = s.add_player();
-        let tick_rate = s.parameters.tick_rate;
         drop(s);
 
         let msg = serde_json::json!({
             "type": "player-init",
             "player-id": player_id,
-        });
-        socket.send(Message::Text(msg.to_string().into())).await.unwrap();
+        }).to_string();
+        socket.send(Message::Text(msg.into())).await.unwrap();
 
-        println!("[{}] Connected    - {}", Local::now().format("%Y-%m-%d %H:%M:%S"), addr);
+        let mut broadcast_rx = broadcast_tx.subscribe();
         let (mut sender, mut receiver) = socket.split();
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Message>();
-        let state_send = state.clone();
-
 
         // Send loop
-        // TODO:  broadcast to every client instead of to every ws
         tokio::spawn(async move {
-            let mut interval = interval(Duration::from_millis(tick_rate));
             loop {
                 tokio::select! {
-                    _ = interval.tick() => {
-                        let s = state_send.lock().await;
-                        let msg = serde_json::json!({
-                            "type": "game-state",
-                            "state": &*s,
-                        });
-                        if sender.send(Message::Text(msg.to_string().into())).await.is_err() { break }
-                        drop(s);
+                    Ok(msg) = broadcast_rx.recv() => {
+                        if sender.send(Message::Text(msg.into())).await.is_err() { break }
                     }
                     Some(msg) = rx.recv() => {
                         if sender.send(msg).await.is_err() { break }

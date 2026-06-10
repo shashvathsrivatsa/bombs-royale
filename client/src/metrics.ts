@@ -2,8 +2,8 @@ import { ws } from "./main.js";
 
 
 // ——— Metrics ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
-export let ping: number;
-export let frametime: number;
+export let ping: number = 0;
+export let frametime: number = 0;
 
 //  Start latency test
 export function startLatencyTest() {

@@ -32,9 +32,10 @@ playerImg.onload = () => {
 }
 
 export function render(state: any) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
     const player0 = state.players.find((p: any) => p.player_id == player_id);
+    if (!player0 || cx == undefined) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     for (const player of state.players) {
         if (player0 == player) {

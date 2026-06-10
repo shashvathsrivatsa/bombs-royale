@@ -5,9 +5,11 @@ use crate::*;
 
 #[derive(Serialize)]
 pub struct GameState {
+    pub players: Vec<Player>,
+
     #[serde(skip)]
     pub last_update: Instant,
-    pub players: Vec<Player>,
+    #[serde(skip)]
     pub parameters: Parameters,
 }
 
@@ -16,9 +18,14 @@ pub struct Player {
     player_id: u32,
     x: f32,
     y: f32,
+
+    #[serde(skip)]
     vx: f32,
+    #[serde(skip)]
     vy: f32,
+    #[serde(skip)]
     kx: f32,
+    #[serde(skip)]
     ky: f32,
 }
 
