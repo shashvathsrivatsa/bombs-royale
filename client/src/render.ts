@@ -1,13 +1,18 @@
+import { player_id } from "./main.js";
 import { ping, frametime } from "./metrics.js";
 
 
 // ——— Render ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+const dpr = window.devicePixelRatio ?? 1;
+canvas.width = window.innerWidth * dpr;
+canvas.height = window.innerHeight * dpr;
+canvas.style.width = `${window.innerWidth}px`;
+canvas.style.height = `${window.innerHeight}px`;
 
 const ctx = canvas.getContext("2d")!;
+ctx.scale(dpr, dpr);
 ctx.font = "14px 'Courier New', Courier, monospace";
 ctx.fillStyle = "#000000";
 
@@ -15,16 +20,29 @@ const playerImg = new Image();
 playerImg.src = "assets/player.svg";
 
 
-function renderPlayer(x: number, y: number, ctx: CanvasRenderingContext2D): void {
-    ctx.drawImage(playerImg, x, y, 64, 64);
+function renderPlayer(x: number, y: number): void {
+    ctx.drawImage(playerImg, x, y);
+}
+
+let cx: number;
+let cy: number;
+playerImg.onload = () => {
+    cx = (window.innerWidth - playerImg.naturalWidth) / 2;
+    cy = (window.innerHeight - playerImg.naturalHeight) / 2;
 }
 
 export function render(state: any) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    state.players.forEach((player: any) => {
-        renderPlayer(player.x, player.y, ctx);
-    });
+    const player0 = state.players.find((p: any) => p.player_id == player_id);
+
+    for (const player of state.players) {
+        if (player0 == player) {
+            renderPlayer(cx, cy);
+        } else {
+            renderPlayer(cx + (player.x - player0.x), cy + (player.y - player0.y));
+        }
+    }
 
     ctx.fillText(`ping: ${ping.toFixed(2) ?? "--"} ms`, 12, 38);
     ctx.fillText(`fps: ${frametime ? (1000 / frametime).toFixed(2) : "--"}`, 12, 20);

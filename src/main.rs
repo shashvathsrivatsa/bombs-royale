@@ -13,8 +13,8 @@ use std::sync::Arc;
 use std::net::SocketAddr;
 use std::time::Instant;
 
+use chrono::Local;
 use serde::{ Serialize };
-
 
 
 
@@ -64,20 +64,27 @@ async fn ws_handler(
     State(state): State<Arc<Mutex<GameState>>>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
 ) -> impl IntoResponse {
-    ws.on_upgrade(move |socket| async move {
-
-        println!("✅ Connected - {}", addr);
-        let (mut sender, mut receiver) = socket.split();
-        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Message>();
-        let state_send = state.clone();
+    ws.on_upgrade(move |mut socket| async move {
 
         let mut s = state.lock().await;
         let player_id = s.add_player();
         let tick_rate = s.parameters.tick_rate;
         drop(s);
 
+        let msg = serde_json::json!({
+            "type": "player-init",
+            "player-id": player_id,
+        });
+        socket.send(Message::Text(msg.to_string().into())).await.unwrap();
+
+        println!("[{}] Connected    - {}", Local::now().format("%Y-%m-%d %H:%M:%S"), addr);
+        let (mut sender, mut receiver) = socket.split();
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Message>();
+        let state_send = state.clone();
+
 
         // Send loop
+        // TODO:  broadcast to every client instead of to every ws
         tokio::spawn(async move {
             let mut interval = interval(Duration::from_millis(tick_rate));
             loop {
@@ -86,7 +93,7 @@ async fn ws_handler(
                         let s = state_send.lock().await;
                         let msg = serde_json::json!({
                             "type": "game-state",
-                            "state": &*s
+                            "state": &*s,
                         });
                         if sender.send(Message::Text(msg.to_string().into())).await.is_err() { break }
                         drop(s);
@@ -103,7 +110,6 @@ async fn ws_handler(
             match msg {
                 Message::Text(text) => {
 
-                    println!("{}", text);
                     let json: serde_json::Value = serde_json::from_str(&text).unwrap();
                     let msg_type = json["type"].as_str().unwrap();
 
@@ -121,7 +127,7 @@ async fn ws_handler(
                 }
 
                 Message::Close(_) => {
-                    println!("❌ Disconnected - {}", addr);
+                    println!("[{}] Disconnected - {}", Local::now().format("%Y-%m-%d %H:%M:%S"), addr);
 
                     let mut s = state.lock().await;
                     s.remove_player(player_id);

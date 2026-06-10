@@ -23,7 +23,7 @@ export function updatePing() {
     ping = performance.now() - lastPingPoll;
 }
 
-//  FPS
+//  Frametime
 let lastFrametimePoll = performance.now();
 
 export function updateFrametime() {

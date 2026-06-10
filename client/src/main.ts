@@ -2,6 +2,11 @@ import { render } from "./render.js";
 import { startLatencyTest, updatePing, updateFrametime } from "./metrics.js";
 
 
+// TODO:
+//  2. broadcast instaed of streaming to everything (and see fps improve)
+//  3. stream pointer and each player's direction should be changing
+
+
 // ——— Connect ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 export const ws = new WebSocket(`ws://${window.location.host}/ws`);
@@ -15,11 +20,24 @@ ws.onmessage = (event) => {
         updatePing();
     }
 
+    if (msg.type == "player-init") {
+        playerInit(msg["player-id"]);
+    }
+
     if (msg.type == "game-state") {
         updateFrametime();
         render(msg.state)
     }
 };
+
+// ——— Gameplay ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+export let player_id: number;
+
+function playerInit(id: number) {
+    player_id = id;
+}
+
 
 // ——— Event Listener ————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
@@ -36,5 +54,5 @@ window.addEventListener("keydown", (e) => {
     sendEvent(e);
 });
 
-window.addEventListener("keyup",   sendEvent);
+window.addEventListener("keyup", sendEvent);
 
