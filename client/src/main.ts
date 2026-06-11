@@ -63,6 +63,8 @@ window.addEventListener("keyup", sendKeyEvent);
 
 //  Mouse events
 
+window.addEventListener("contextmenu", (e) => e.preventDefault());
+
 window.addEventListener("mousemove", (e) => {
     let coords = normalizeCoords(e.clientX, e.clientY);
     ws.send(JSON.stringify({

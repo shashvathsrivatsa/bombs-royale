@@ -11,6 +11,7 @@ canvas.height = window.innerHeight * dpr;
 canvas.style.width = `${window.innerWidth}px`;
 canvas.style.height = `${window.innerHeight}px`;
 
+canvas.style.cursor = "crosshair";
 const ctx = canvas.getContext("2d")!;
 ctx.scale(dpr, dpr);
 ctx.font = "14px 'Courier New', Courier, monospace";
@@ -24,9 +25,9 @@ function renderPlayer(x: number, y: number, heading: number): void {
     const hw = playerImg.naturalWidth / 2;
     const hh = playerImg.naturalHeight / 2;
     ctx.save();
-    ctx.translate(x + hw, y + hh);
-    ctx.rotate(-heading * Math.PI / 180 + 90);
-    ctx.drawImage(playerImg, -hw, -hh);
+    ctx.translate(x + hw, y + hh + 5);
+    ctx.rotate((-heading + 90) * Math.PI / 180);
+    ctx.drawImage(playerImg, -hw, -hh - 5);
     ctx.restore();
 }
 
@@ -36,6 +37,7 @@ playerImg.onload = () => {
     cx = (window.innerWidth - playerImg.naturalWidth) / 2;
     cy = (window.innerHeight - playerImg.naturalHeight) / 2;
 }
+
 
 export function render(state: any) {
     const player0 = state.players.find((p: any) => p.player_id == player_id);
