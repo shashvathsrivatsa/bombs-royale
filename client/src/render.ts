@@ -2,7 +2,7 @@ import { player_id } from "./main.js";
 import { ping, frametime } from "./metrics.js";
 
 
-// ——— Render ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+// ——— Init ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const dpr = window.devicePixelRatio ?? 1;
@@ -20,6 +20,8 @@ ctx.fillStyle = "#000000";
 const playerImg = new Image();
 playerImg.src = "assets/player.svg";
 
+
+// ——— Player ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 function renderPlayer(x: number, y: number, heading: number): void {
     const hw = playerImg.naturalWidth / 2;
@@ -40,11 +42,41 @@ playerImg.onload = () => {
 }
 
 
+// ——— Grid ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+const GRID = 400;
+
+function renderGrid(originX: number, originY: number): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const offsetX = ((originX % GRID) + GRID) % GRID;
+    const offsetY = ((originY % GRID) + GRID) % GRID;
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(0,0,0,0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = -offsetX; x <= w; x += GRID) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+    }
+    for (let y = -offsetY; y <= h; y += GRID) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+
+// ——— Render ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
 export function render(state: any) {
     const player0 = state.players.find((p: any) => p.player_id == player_id);
     if (!player0 || cx == undefined) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    renderGrid(player0.x - cx, player0.y - cy);
 
     for (const player of state.players) {
         if (player0 == player) {
