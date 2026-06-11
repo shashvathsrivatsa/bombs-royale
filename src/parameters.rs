@@ -5,7 +5,7 @@ use crate::*;
 
 #[derive(Serialize)]
 pub struct Parameters {
-    pub move_step: f32,
+    pub move_step: f64,
     pub tick_rate: u64,
 }
 

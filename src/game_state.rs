@@ -15,19 +15,19 @@ pub struct GameState {
 
 #[derive(Serialize)]
 pub struct Player {
-    player_id: u32,
-    x: f32,
-    y: f32,
-    heading: f32,
+    player_id: u64,
+    x: f64,
+    y: f64,
+    heading: f64,
 
     #[serde(skip)]
-    vx: f32,
+    vx: f64,
     #[serde(skip)]
-    vy: f32,
+    vy: f64,
     #[serde(skip)]
-    kx: f32,
+    kx: f64,
     #[serde(skip)]
-    ky: f32,
+    ky: f64,
 }
 
 impl GameState {
@@ -39,7 +39,7 @@ impl GameState {
         }
     }
 
-    pub fn add_player(&mut self) -> u32 {
+    pub fn add_player(&mut self) -> u64 {
 
         let player_id = if let Some(player) = self.players.last() { player.player_id + 1 } else { 1 };
 
@@ -59,11 +59,11 @@ impl GameState {
         player_id
     }
 
-    pub fn move_player(&mut self, player_id: u32, action: &str, key: &str) {
+    pub fn move_player(&mut self, player_id: u64, action: &str, key: &str) {
         let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
         let move_step = self.parameters.move_step;
 
-        let multiplier: f32;
+        let multiplier: f64;
 
         match action {
             "keydown" => multiplier =  1.0,
@@ -80,7 +80,7 @@ impl GameState {
         };
 
         let (vmx, vmy) = if (player.kx.powi(2) + player.ky.powi(2)) > 1.0 {
-            let s2 = 2.0_f32.sqrt();
+            let s2 = 2.0_f64.sqrt();
             (player.kx / s2, player.ky / s2)
         } else {
             (player.kx, player.ky)
@@ -90,14 +90,14 @@ impl GameState {
         player.vy = move_step * vmy;
     }
 
-    pub fn turn_player(&mut self, player_id: u32, x: f32, y: f32) {
+    pub fn turn_player(&mut self, player_id: u64, x: f64, y: f64) {
         let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
         let angle = ( y.atan2(x) * 180.0 / consts::PI + 360.0 ) % 360.0;
         player.heading = angle;
     }
 
     pub fn tick(&mut self) {
-        let dt = self.last_update.elapsed().as_secs_f32();
+        let dt = self.last_update.elapsed().as_secs_f64();
 
         self.players.iter_mut().for_each(|player| {
             player.x += player.vx * dt;
@@ -107,7 +107,7 @@ impl GameState {
         self.last_update = Instant::now();
     }
 
-    pub fn remove_player(&mut self, player_id: u32) {
+    pub fn remove_player(&mut self, player_id: u64) {
         self.players.retain(|p| p.player_id != player_id);
     }
 }

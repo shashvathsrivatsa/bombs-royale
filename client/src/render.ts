@@ -31,6 +31,7 @@ function renderPlayer(x: number, y: number, heading: number): void {
     ctx.restore();
 }
 
+
 let cx: number;
 let cy: number;
 playerImg.onload = () => {

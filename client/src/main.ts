@@ -3,11 +3,6 @@ import { startLatencyTest, updatePing, updateFrametime } from "./metrics.js";
 import { normalizeCoords } from "./utils.js";
 
 
-// TODO:
-//  3. stream pointer & store it with position (each player's direction should be changing)
-//  4. move to 64 bit
-
-
 // ——— Connect ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 export const ws = new WebSocket(`ws://${window.location.host}/ws`);

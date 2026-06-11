@@ -9,7 +9,7 @@ use tower_http::services::ServeDir;
 use tokio::{ sync::{ broadcast, Mutex }, time::{ Duration, interval } };
 use futures_util::{ SinkExt, StreamExt };
 
-use std::{f32::consts, sync::Arc};
+use std::{f64::consts, sync::Arc};
 use std::net::SocketAddr;
 use std::time::Instant;
 
@@ -75,7 +75,7 @@ async fn ws_handler(
 ) -> impl IntoResponse {
     ws.on_upgrade(move |mut socket| async move {
 
-        println!("[{}] Connected    - {}", Local::now().format("%Y-%m-%d %H:%M:%S"), addr);
+        println!("[{}] Connected    - {}", Local::now().format("%m-%d %H:%M:%S"), addr);
 
         let mut s = state.lock().await;
         let player_id = s.add_player();
@@ -123,8 +123,8 @@ async fn ws_handler(
                         }
                         "mousemove" => {
                             let mut s = state.lock().await;
-                            let x = json["x"].as_f64().unwrap() as f32;
-                            let y = json["y"].as_f64().unwrap() as f32;
+                            let x = json["x"].as_f64().unwrap();
+                            let y = json["y"].as_f64().unwrap();
                             s.turn_player(player_id, x, y);
                         }
                         _ => {}
@@ -133,7 +133,7 @@ async fn ws_handler(
                 }
 
                 Message::Close(_) => {
-                    println!("[{}] Disconnected - {}", Local::now().format("%Y-%m-%d %H:%M:%S"), addr);
+                    println!("[{}] Disconnected - {}", Local::now().format("%m-%d %H:%M:%S"), addr);
 
                     let mut s = state.lock().await;
                     s.remove_player(player_id);
