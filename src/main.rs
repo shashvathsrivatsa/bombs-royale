@@ -9,7 +9,7 @@ use tower_http::services::ServeDir;
 use tokio::{ sync::{ broadcast, Mutex }, time::{ Duration, interval } };
 use futures_util::{ SinkExt, StreamExt };
 
-use std::sync::Arc;
+use std::{f32::consts, sync::Arc};
 use std::net::SocketAddr;
 use std::time::Instant;
 
@@ -115,11 +115,17 @@ async fn ws_handler(
 
                     match msg_type {
                         "ping" => tx.send(Message::Text(r#"{"type":"pong"}"#.into())).unwrap(),
-                        "playerinput" => {
+                        "keyinput" => {
                             let action = json["action"].as_str().unwrap();
                             let key = json["key"].as_str().unwrap();
                             let mut s = state.lock().await;
                             s.move_player(player_id, action, key);
+                        }
+                        "mousemove" => {
+                            let mut s = state.lock().await;
+                            let x = json["x"].as_f64().unwrap() as f32;
+                            let y = json["y"].as_f64().unwrap() as f32;
+                            s.turn_player(player_id, x, y);
                         }
                         _ => {}
                     }

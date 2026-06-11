@@ -20,8 +20,14 @@ const playerImg = new Image();
 playerImg.src = "assets/player.svg";
 
 
-function renderPlayer(x: number, y: number): void {
-    ctx.drawImage(playerImg, x, y);
+function renderPlayer(x: number, y: number, heading: number): void {
+    const hw = playerImg.naturalWidth / 2;
+    const hh = playerImg.naturalHeight / 2;
+    ctx.save();
+    ctx.translate(x + hw, y + hh);
+    ctx.rotate(-heading * Math.PI / 180 + 90);
+    ctx.drawImage(playerImg, -hw, -hh);
+    ctx.restore();
 }
 
 let cx: number;
@@ -39,9 +45,9 @@ export function render(state: any) {
 
     for (const player of state.players) {
         if (player0 == player) {
-            renderPlayer(cx, cy);
+            renderPlayer(cx, cy, player0.heading);
         } else {
-            renderPlayer(cx + (player.x - player0.x), cy + (player.y - player0.y));
+            renderPlayer(cx + (player.x - player0.x), cy + (player.y - player0.y), player.heading);
         }
     }
 

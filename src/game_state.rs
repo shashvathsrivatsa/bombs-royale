@@ -18,6 +18,7 @@ pub struct Player {
     player_id: u32,
     x: f32,
     y: f32,
+    heading: f32,
 
     #[serde(skip)]
     vx: f32,
@@ -47,6 +48,7 @@ impl GameState {
                 player_id,
                 x: 300.0,
                 y: 300.0,
+                heading: 90.0,
                 vx: 0.0,
                 vy: 0.0,
                 kx: 0.0,
@@ -86,6 +88,12 @@ impl GameState {
 
         player.vx = move_step * vmx;
         player.vy = move_step * vmy;
+    }
+
+    pub fn turn_player(&mut self, player_id: u32, x: f32, y: f32) {
+        let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
+        let angle = ( y.atan2(x) * 180.0 / consts::PI + 360.0 ) % 360.0;
+        player.heading = angle;
     }
 
     pub fn tick(&mut self) {

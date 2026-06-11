@@ -1,10 +1,11 @@
 import { render } from "./render.js";
 import { startLatencyTest, updatePing, updateFrametime } from "./metrics.js";
+import { normalizeCoords } from "./utils.js";
 
 
 // TODO:
-//  2. broadcast instaed of streaming to everything (and see fps improve)
 //  3. stream pointer & store it with position (each player's direction should be changing)
+//  4. move to 64 bit
 
 
 // ——— Connect ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -41,9 +42,12 @@ function playerInit(id: number) {
 
 // ——— Event Listener ————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-function sendEvent(e: KeyboardEvent) {
+
+//  Key events
+
+function sendKeyEvent(e: KeyboardEvent) {
     ws.send(JSON.stringify({
-        type: "playerinput",
+        type: "keyinput",
         action: e.type,
         key: e.key.toLowerCase(),
     }));
@@ -51,8 +55,20 @@ function sendEvent(e: KeyboardEvent) {
 
 window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
-    sendEvent(e);
+    sendKeyEvent(e);
 });
 
-window.addEventListener("keyup", sendEvent);
+window.addEventListener("keyup", sendKeyEvent);
+
+
+//  Mouse events
+
+window.addEventListener("mousemove", (e) => {
+    let coords = normalizeCoords(e.clientX, e.clientY);
+    ws.send(JSON.stringify({
+        type: "mousemove",
+        x: coords.x,
+        y: coords.y,
+    }));
+});
 
