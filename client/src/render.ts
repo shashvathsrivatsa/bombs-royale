@@ -20,10 +20,13 @@ ctx.fillStyle = "#000000";
 const playerImg = new Image();
 playerImg.src = "assets/player.svg";
 
+const boxImg = new Image();
+boxImg.src = "assets/box.svg";
+
 
 // ——— Player ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-function renderPlayer(x: number, y: number, heading: number): void {
+function renderPlayer(x: number, y: number, heading: number) {
     const hw = playerImg.naturalWidth / 2;
     const hh = playerImg.naturalHeight / 2;
     ctx.save();
@@ -39,6 +42,15 @@ let cy: number;
 playerImg.onload = () => {
     cx = (window.innerWidth - playerImg.naturalWidth) / 2;
     cy = (window.innerHeight - playerImg.naturalHeight) / 2;
+}
+
+
+// ——— Player ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+function renderObject(objectType: string, x: number, y: number) {
+    switch (objectType) {
+        case "box": ctx.drawImage(boxImg, x, y);
+    };
 }
 
 
@@ -78,6 +90,7 @@ export function render(state: any) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     renderGrid(player0.x - cx, player0.y - cy);
 
+    //  Players
     for (const player of state.players) {
         if (player0 == player) {
             renderPlayer(cx, cy, player0.heading);
@@ -86,6 +99,12 @@ export function render(state: any) {
         }
     }
 
+    //  Objects
+    for (const object of state.objects) {
+        renderObject(object.object_type, cx + (object.x - player0.x), cy + (object.y - player0.y));
+    }
+
+    //  Metrics
     ctx.fillText(`ping: ${ping.toFixed(2) ?? "--"} ms`, 12, 38);
     ctx.fillText(`fps: ${frametime ? (1000 / frametime).toFixed(2) : "--"}`, 12, 20);
 }

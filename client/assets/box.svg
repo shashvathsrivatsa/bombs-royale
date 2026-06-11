@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="-4 -4 266.5 266.5" role="img" aria-label="Wooden box">
+  <!-- Source: https://opengameart.org/content/cartoon-wooden-crate - CC0 -->
+  <path d="m1.25,1.25h256v256h-256z" fill="#8f6b30" stroke="#000000" stroke-width="4"/>
+  <path d="m33.25,33.25h192v192h-192z" fill="#6c4a1b"/>
+  <path d="m33.4823,71.65h191.2738" fill="none" stroke="#000000" stroke-width="3.5"/>
+  <path d="m33.25,110.05h191.2738" fill="none" stroke="#000000" stroke-width="3.5"/>
+  <path d="m33.25,148.45h191.2738" fill="none" stroke="#000000" stroke-width="3.5"/>
+  <path d="m33.25,186.85h191.2738" fill="none" stroke="#000000" stroke-width="3.5"/>
+  <path d="m-21.7784,47.0221h40v271.53h-40z" fill="#8f6b30" stroke="#000000" stroke-width="3.5" transform="matrix(.70711,-.70711,.70711,.70711,0,0)"/>
+  <path d="m162.7871-134.6081h40v273h-40z" fill="#8f6b30" stroke="#000000" stroke-width="3.5" transform="rotate(45)"/>
+  <path d="m11.9691,3.2876h240.1544v29.3436h-240.1544z" fill="#8f6b30"/>
+  <path d="m14.9158,225.6797h240.1544v29.3436h-240.1544z" fill="#8f6b30"/>
+  <path d="m6.7625-32.4324h240.1544v29.3436h-240.1544z" fill="#8f6b30" transform="matrix(0,1,-1,0,0,0)"/>
+  <path d="m12.4013-254.6841h240.1544v29.3436h-240.1544z" fill="#8f6b30" transform="matrix(0,1,-1,0,0,0)"/>
+  <path d="m33.25,33.25h192v192h-192z" fill="none" stroke="#000000" stroke-width="3.5"/>
+</svg>

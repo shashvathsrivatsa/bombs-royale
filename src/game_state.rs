@@ -6,6 +6,7 @@ use crate::*;
 #[derive(Serialize)]
 pub struct GameState {
     pub players: Vec<Player>,
+    pub objects: Vec<Object>,
 
     #[serde(skip)]
     pub last_update: Instant,
@@ -30,13 +31,31 @@ pub struct Player {
     ky: f64,
 }
 
+#[derive(Serialize)]
+pub struct Object {
+    object_type: String,
+    object_id: u64,
+    x: f64,
+    y: f64
+}
+
 impl GameState {
     pub fn new() -> Self {
-        GameState {
-            last_update: Instant::now(),
+        let mut state = GameState {
             players: Vec::new(),
+            objects: Vec::new(),
+            last_update: Instant::now(),
             parameters: Parameters::new(),
-        }
+        };
+
+        state.objects.push(Object {
+            object_type: "box".to_string(),
+            object_id: 1,
+            x: 300.0,
+            y: 300.0,
+        });
+
+        state
     }
 
     pub fn add_player(&mut self) -> u64 {
