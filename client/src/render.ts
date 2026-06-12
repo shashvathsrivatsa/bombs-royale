@@ -27,30 +27,28 @@ boxImg.src = "assets/box.svg";
 // ——— Player ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 function renderPlayer(x: number, y: number, heading: number) {
-    const hw = playerImg.naturalWidth / 2;
-    const hh = playerImg.naturalHeight / 2;
     ctx.save();
-    ctx.translate(x + hw, y + hh + 5);
+    ctx.translate(x, y);
     ctx.rotate((-heading + 90) * Math.PI / 180);
-    ctx.drawImage(playerImg, -hw, -hh - 5);
+    ctx.drawImage(playerImg, -36, -38);
     ctx.restore();
 }
 
 
-let cx: number;
-let cy: number;
-playerImg.onload = () => {
-    cx = (window.innerWidth - playerImg.naturalWidth) / 2;
-    cy = (window.innerHeight - playerImg.naturalHeight) / 2;
-}
+const cx = window.innerWidth / 2;
+const cy = window.innerHeight / 2;
 
 
-// ——— Player ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+// ——— Object ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
 function renderObject(objectType: string, x: number, y: number) {
     switch (objectType) {
-        case "box": ctx.drawImage(boxImg, x, y);
-    };
+        case "Box": {
+            const hw = boxImg.naturalWidth / 2;
+            const hh = boxImg.naturalHeight / 2;
+            ctx.drawImage(boxImg, x - hw, y - hh);
+        }
+    }
 }
 
 
@@ -85,7 +83,7 @@ function renderGrid(originX: number, originY: number): void {
 
 export function render(state: any) {
     const player0 = state.players.find((p: any) => p.player_id == player_id);
-    if (!player0 || cx == undefined) return;
+    if (!player0) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     renderGrid(player0.x - cx, player0.y - cy);

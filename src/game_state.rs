@@ -12,46 +12,54 @@ pub struct GameState {
     pub last_update: Instant,
     #[serde(skip)]
     pub parameters: Parameters,
+    #[serde(skip)]
+    pub hitbox_map: HashMap<Entity, Shape>,
 }
 
 #[derive(Serialize)]
 pub struct Player {
-    player_id: u64,
-    x: f64,
-    y: f64,
-    heading: f64,
+    pub player_id: u64,
+    pub x: f64,
+    pub y: f64,
+    pub heading: f64,
 
     #[serde(skip)]
-    vx: f64,
+    pub vx: f64,
     #[serde(skip)]
-    vy: f64,
+    pub vy: f64,
     #[serde(skip)]
-    kx: f64,
+    pub kx: f64,
     #[serde(skip)]
-    ky: f64,
+    pub ky: f64,
 }
 
 #[derive(Serialize)]
 pub struct Object {
-    object_type: String,
-    object_id: u64,
-    x: f64,
-    y: f64
+    pub object_type: Entity,
+    pub object_id: u64,
+    pub x: f64,
+    pub y: f64
 }
 
 impl GameState {
     pub fn new() -> Self {
+        let hitbox_map: HashMap<Entity, Shape> = HashMap::from([
+            ( Entity::Player, Shape::Circle(26.0) ),
+            ( Entity::Box, Shape::Square(150.0) ),
+        ]);
+
         let mut state = GameState {
             players: Vec::new(),
             objects: Vec::new(),
             last_update: Instant::now(),
             parameters: Parameters::new(),
+            hitbox_map: hitbox_map,
         };
 
         state.objects.push(Object {
-            object_type: "box".to_string(),
+            object_type: Entity::Box,
             object_id: 1,
-            x: 300.0,
+            x: 600.0,
             y: 300.0,
         });
 
@@ -59,25 +67,16 @@ impl GameState {
     }
 
     pub fn add_player(&mut self) -> u64 {
-
         let player_id = if let Some(player) = self.players.last() { player.player_id + 1 } else { 1 };
-
-        self.players.push(
-            Player {
-                player_id,
-                x: 300.0,
-                y: 300.0,
-                heading: 90.0,
-                vx: 0.0,
-                vy: 0.0,
-                kx: 0.0,
-                ky: 0.0,
-            }
-        );
-
+        self.players.push(Player { player_id, x: 300.0, y: 300.0, heading: 90.0, vx: 0.0, vy: 0.0, kx: 0.0, ky: 0.0 });
         player_id
     }
 
+    pub fn remove_player(&mut self, player_id: u64) {
+        self.players.retain(|p| p.player_id != player_id);
+    }
+
+    //  Inputs
     pub fn move_player(&mut self, player_id: u64, action: &str, key: &str) {
         let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
         let move_step = self.parameters.move_step;
@@ -115,19 +114,5 @@ impl GameState {
         player.heading = angle;
     }
 
-    pub fn tick(&mut self) {
-        let dt = self.last_update.elapsed().as_secs_f64();
-
-        self.players.iter_mut().for_each(|player| {
-            player.x += player.vx * dt;
-            player.y += player.vy * dt;
-        });
-
-        self.last_update = Instant::now();
-    }
-
-    pub fn remove_player(&mut self, player_id: u64) {
-        self.players.retain(|p| p.player_id != player_id);
-    }
 }
 
