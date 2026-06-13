@@ -3,7 +3,6 @@ use crate::*;
 
 // ─── Raycast ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// TODO:  implement rolling logic
 
 //  Circle-circle
 pub fn raycast(
@@ -28,9 +27,11 @@ pub fn raycast(
     }
 
     //  Not moving at all
-    if vy == 0.0 {
-        return (x1, y1);
-    }
+    //  TODO:  implement thtis
+
+    // if vy == 0.0 {
+    //     return (x1, y1);
+    // }
 
     //  Solve quadratic equation
     let m = vy / vx;

@@ -9,11 +9,12 @@ pub struct GameState {
     pub objects: Vec<Object>,
 
     #[serde(skip)]
+    pub collision_layer: CollisionLayer,
+
+    #[serde(skip)]
     pub last_update: Instant,
     #[serde(skip)]
     pub parameters: Parameters,
-    #[serde(skip)]
-    pub hitbox_map: HashMap<Entity, Shape>,
 }
 
 #[derive(Serialize)]
@@ -43,17 +44,12 @@ pub struct Object {
 
 impl GameState {
     pub fn new() -> Self {
-        let hitbox_map: HashMap<Entity, Shape> = HashMap::from([
-            ( Entity::Player, Shape::Circle(26.0) ),
-            ( Entity::Box, Shape::Square(150.0) ),
-        ]);
-
         let mut state = GameState {
             players: Vec::new(),
             objects: Vec::new(),
+            collision_layer: CollisionLayer::new(),
             last_update: Instant::now(),
             parameters: Parameters::new(),
-            hitbox_map: hitbox_map,
         };
 
         state.objects.push(Object {
@@ -74,45 +70,6 @@ impl GameState {
 
     pub fn remove_player(&mut self, player_id: u64) {
         self.players.retain(|p| p.player_id != player_id);
-    }
-
-    //  Key input
-    pub fn move_player(&mut self, player_id: u64, action: &str, key: &str) {
-        let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
-        let move_step = self.parameters.move_step;
-
-        let multiplier: f64;
-
-        match action {
-            "keydown" => multiplier =  1.0,
-            "keyup"   => multiplier = -1.0,
-            _ => return
-        };
-
-        match key {
-            "w" => player.ky -= 1.0 * multiplier,
-            "a" => player.kx -= 1.0 * multiplier,
-            "s" => player.ky += 1.0 * multiplier,
-            "d" => player.kx += 1.0 * multiplier,
-            _ => return
-        };
-
-        let (vmx, vmy) = if (player.kx.powi(2) + player.ky.powi(2)) > 1.0 {
-            let s2 = 2.0_f64.sqrt();
-            (player.kx / s2, player.ky / s2)
-        } else {
-            (player.kx, player.ky)
-        };
-
-        player.vx = move_step * vmx;
-        player.vy = move_step * vmy;
-    }
-
-    //  Mouse input
-    pub fn turn_player(&mut self, player_id: u64, x: f64, y: f64) {
-        let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
-        let angle = ( y.atan2(x) * 180.0 / consts::PI + 360.0 ) % 360.0;
-        player.heading = angle;
     }
 
 }

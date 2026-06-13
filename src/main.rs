@@ -1,8 +1,8 @@
 pub mod game;
 pub use game::*;
 
-pub mod parameters;
-pub use parameters::*;
+pub mod input;
+pub use input::*;
 
 pub mod physics;
 pub use physics::*;
