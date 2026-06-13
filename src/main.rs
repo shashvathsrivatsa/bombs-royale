@@ -1,11 +1,14 @@
-pub mod game_state;
-pub use game_state::*;
-
-pub mod tick;
-pub use tick::*;
+pub mod game;
+pub use game::*;
 
 pub mod parameters;
 pub use parameters::*;
+
+pub mod physics;
+pub use physics::*;
+
+pub mod utils;
+pub use utils::*;
 
 use axum::{ Router, extract::{ ConnectInfo, State, ws::{ Message, WebSocketUpgrade }}, response::IntoResponse, routing::get };
 use tower_http::services::ServeDir;

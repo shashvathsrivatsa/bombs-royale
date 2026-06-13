@@ -76,7 +76,7 @@ impl GameState {
         self.players.retain(|p| p.player_id != player_id);
     }
 
-    //  Inputs
+    //  Key input
     pub fn move_player(&mut self, player_id: u64, action: &str, key: &str) {
         let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
         let move_step = self.parameters.move_step;
@@ -94,7 +94,7 @@ impl GameState {
             "a" => player.kx -= 1.0 * multiplier,
             "s" => player.ky += 1.0 * multiplier,
             "d" => player.kx += 1.0 * multiplier,
-            _ => {}
+            _ => return
         };
 
         let (vmx, vmy) = if (player.kx.powi(2) + player.ky.powi(2)) > 1.0 {
@@ -108,6 +108,7 @@ impl GameState {
         player.vy = move_step * vmy;
     }
 
+    //  Mouse input
     pub fn turn_player(&mut self, player_id: u64, x: f64, y: f64) {
         let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
         let angle = ( y.atan2(x) * 180.0 / consts::PI + 360.0 ) % 360.0;
