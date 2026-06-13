@@ -1,4 +1,4 @@
-import { player_id } from "./main.js";
+import { player_id, state } from "./game.js";
 import { ping, frametime } from "./utils/metrics.js";
 
 
@@ -81,10 +81,10 @@ function renderGrid(originX: number, originY: number): void {
 
 // ——— Render ————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
-export function render(state: any) {
-    const player0 = state.players.find((p: any) => p.player_id == player_id);
-    if (!player0) return;
+function renderLoop() {
+    if (!state) { requestAnimationFrame(renderLoop); return; }
 
+    const player0 = state.players.find((p: any) => p.player_id == player_id);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     renderGrid(player0.x - cx, player0.y - cy);
 
@@ -102,9 +102,13 @@ export function render(state: any) {
         renderObject(object.object_type, cx + (object.x - player0.x), cy + (object.y - player0.y));
     }
 
-    //  Metrics
+    // Metrics
     ctx.fillText(`ping: ${ping.toFixed(2) ?? "--"} ms`, 12, 38);
     ctx.fillText(`fps: ${frametime ? (1000 / frametime).toFixed(2) : "--"}`, 12, 20);
+
+    //  Loop
+    requestAnimationFrame(renderLoop);
 }
 
+requestAnimationFrame(renderLoop);
 

@@ -1,4 +1,5 @@
-import { render } from "./render.js";
+import { playerInit, updateState } from "./game.js";
+import "./render.js";
 import { startLatencyTest, updatePing, updateFrametime } from "./utils/metrics.js";
 import { normalizeCoords } from "./utils/utils.js";
 
@@ -22,18 +23,9 @@ ws.onmessage = (event) => {
 
     if (msg.type == "game-state") {
         updateFrametime();
-        render(msg.state)
+        updateState(msg.state);
     }
 };
-
-// ——— Gameplay ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————
-
-export let player_id: number;
-
-function playerInit(id: number) {
-    player_id = id;
-}
-
 
 // ——— Event Listener ————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
