@@ -7,23 +7,22 @@ impl GameState {
 
     pub fn move_player(&mut self, player_id: u64, action: &str, key: &str) {
         let player: &mut Player = self.players.iter_mut().find(|p| p.player_id == player_id).unwrap();
-        let move_step = self.parameters.move_step;
-
         let multiplier: f64;
 
         match action {
             "keydown" => multiplier =  1.0,
             "keyup"   => multiplier = -1.0,
             _ => return
-        };
+        }
 
         match key {
             "w" => player.ky -= 1.0 * multiplier,
             "a" => player.kx -= 1.0 * multiplier,
             "s" => player.ky += 1.0 * multiplier,
             "d" => player.kx += 1.0 * multiplier,
+            "shift" => player.ks = multiplier == 1.0,
             _ => return
-        };
+        }
 
         let (vmx, vmy) = if (player.kx.powi(2) + player.ky.powi(2)) > 1.0 {
             let s2 = 2.0_f64.sqrt();
@@ -32,8 +31,10 @@ impl GameState {
             (player.kx, player.ky)
         };
 
-        player.vx = move_step * vmx;
-        player.vy = move_step * vmy;
+        let sprint_multiplier = if player.ks { self.parameters.sprint_multiplier } else { 1.0 };
+
+        player.vx = self.parameters.move_step * vmx * sprint_multiplier;
+        player.vy = self.parameters.move_step * vmy * sprint_multiplier;
     }
 
     pub fn turn_player(&mut self, player_id: u64, x: f64, y: f64) {
