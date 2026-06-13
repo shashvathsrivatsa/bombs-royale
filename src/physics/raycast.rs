@@ -26,13 +26,6 @@ pub fn raycast(
         return (x1, y);
     }
 
-    //  Not moving at all
-    //  TODO:  implement thtis
-
-    // if vy == 0.0 {
-    //     return (x1, y1);
-    // }
-
     //  Solve quadratic equation
     let m = vy / vx;
 

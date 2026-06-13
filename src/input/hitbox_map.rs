@@ -6,7 +6,7 @@ use crate::*;
 #[derive(Hash, Eq, PartialEq, Serialize)]
 pub enum Entity {
     Player,
-    Box,        //  TODO:  GIVE BOX ITSELF A PARAMETER - NEED TO HAVE MULTI SIZED BOXES
+    Box,
 }
 
 #[derive(Serialize)]

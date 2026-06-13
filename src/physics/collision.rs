@@ -1,7 +1,7 @@
 use crate::*;
 
 
-// ─── Raycast ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// ─── Collision ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
 pub struct CollisionLayer {
@@ -24,8 +24,7 @@ impl CollisionLayer {
 
         for i in 0..players.len() {
             let p = &players[i];
-
-            if p.vx == 0.0 && p.vy == 0.0 { return }
+            if p.vx == 0.0 && p.vy == 0.0 { continue }
 
             //  Player collisions
             for j in 0..players.len() {
@@ -62,7 +61,9 @@ impl CollisionLayer {
             //  Player-circle
             Entity::Player => {
                 let dist = ( (proj_coords.0 - other_coords.0).powi(2) + (proj_coords.1 - other_coords.1).powi(2) ).sqrt();
-                if dist < r * 2.0 { return raycast(*r, p.x, p.y, other_coords.0, other_coords.1, p.vx, p.vy); }
+                if dist < r * 2.0 {
+                    return raycast(*r, p.x, p.y, other_coords.0, other_coords.1, p.vx, p.vy);
+                }
             }
 
             //  Object colllision
@@ -77,8 +78,7 @@ impl CollisionLayer {
                 );
 
                 if left <= proj_coords.0 && proj_coords.0 <= right && bottom <= proj_coords.1 && proj_coords.1 <= top {
-                    println!("COLLISION WITH OBJ");
-                    // true
+                    return (p.x, p.y);
                 }
             }
         }

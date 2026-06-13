@@ -59,6 +59,17 @@ impl GameState {
             y: 300.0,
         });
 
+        state.players.push(Player {
+            player_id: 0,
+            x: 300.0,
+            y: 600.0,
+            heading: 0.0,
+            vx: 100.0,
+            vy: 0.0,
+            kx: 0.0,
+            ky: 0.0,
+        });
+
         state
     }
 
