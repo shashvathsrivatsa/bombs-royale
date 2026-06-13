@@ -1,5 +1,5 @@
 import { player_id } from "./main.js";
-import { ping, frametime } from "./metrics.js";
+import { ping, frametime } from "./utils/metrics.js";
 
 
 // ——— Init ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————

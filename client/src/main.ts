@@ -1,6 +1,6 @@
 import { render } from "./render.js";
-import { startLatencyTest, updatePing, updateFrametime } from "./metrics.js";
-import { normalizeCoords } from "./utils.js";
+import { startLatencyTest, updatePing, updateFrametime } from "./utils/metrics.js";
+import { normalizeCoords } from "./utils/utils.js";
 
 
 // ——— Connect ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
